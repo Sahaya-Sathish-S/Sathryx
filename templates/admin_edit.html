@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+  <title>Edit {{ 'enrollment' if kind == 'enrollment' else 'business enquiry' }} · SATHRYX Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="enroll-page admin-page"><div class="enroll-page-bg" aria-hidden="true"></div>
+  <header class="enroll-header"><a class="brand" href="{{ url_for('home') }}"><span class="brand-wordmark">SATHRYX<span class="brand-dot">.</span></span></a><a class="enroll-back" href="{{ url_for('admin') }}">← Back to admin</a></header>
+  <main class="admin-main"><section class="enroll-card admin-edit-card">
+    <p class="enroll-eyebrow"><i></i> PRIVATE DASHBOARD</p><h1>Edit <em>{{ 'enrollment' if kind == 'enrollment' else 'business enquiry' }}.</em></h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
+    <form method="POST" class="admin-edit-form">
+      <label>Name<input name="name" value="{{ item['name'] }}" required></label>
+      <label>Email<input type="email" name="email" value="{{ item['email'] }}" required></label>
+      <label>Phone<input type="tel" name="phone" value="{{ item['phone'] }}" required></label>
+      {% if kind == 'enrollment' %}
+        <label>Student type<select name="institution_type" id="institutionType"><option value="school" {% if item['institution_type'] == 'school' %}selected{% endif %}>School</option><option value="college" {% if item['institution_type'] == 'college' %}selected{% endif %}>College</option></select></label>
+        <label>School / college name<input name="institution_name" value="{{ item['institution_name'] }}" required></label>
+        <label>Address<input name="address" value="{{ item['address'] }}" required></label>
+        <label id="standardField">Standard<select name="standard"><option value="">Choose standard</option>{% for n in range(1,13) %}<option value="{{ n }}" {% if item['standard'] == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+        <fieldset id="subjectsField"><legend>School subjects · ₹100 per subject / month</legend>{% for subject in school_subjects %}<label class="admin-check"><input type="checkbox" name="subjects" value="{{ subject }}" {% if subject in selected_subjects %}checked{% endif %}> {{ subject }}</label>{% endfor %}</fieldset>
+        <fieldset id="coursesField"><legend>College courses</legend>{% for name,fee in courses.items() %}<label class="admin-check"><input type="checkbox" name="courses" value="{{ name }}" {% if name in selected_courses %}checked{% endif %}> {{ name }} · sample ₹{{ '{:,}'.format(fee) }}</label>{% endfor %}</fieldset>
+      {% else %}
+        <label>Business / company<input name="business_name" value="{{ item['business_name'] }}" required></label>
+        <label>Service<input name="service" value="{{ item['service'] }}" required></label>
+        <label class="admin-edit-wide">Project details<textarea name="message" rows="5" required>{{ item['message'] }}</textarea></label>
+      {% endif %}
+      <div class="admin-edit-buttons"><button class="btn btn-primary enroll-submit" type="submit">Save changes <span>↗</span></button><a class="enroll-back" href="{{ url_for('admin') }}">Cancel</a></div>
+    </form>
+  </section></main>
+  {% if kind == 'enrollment' %}<script>
+    const typeSelect = document.getElementById('institutionType');
+    function syncEnrollmentFields(){const school=typeSelect.value==='school';document.getElementById('standardField').hidden=!school;document.getElementById('subjectsField').hidden=!school;document.getElementById('coursesField').hidden=school;}
+    typeSelect.addEventListener('change',syncEnrollmentFields);syncEnrollmentFields();
+  </script>{% endif %}
+</body></html>

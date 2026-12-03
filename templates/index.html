@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070817">
+  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='images/sathryx-logo.webp') }}">
+  <meta name="description" content="SATHRYX — Learn, Create, Grow. Technology, AI, digital experiences and innovation.">
+  <title>SATHRYX — Learn • Create • Grow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="ambient-noise" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Sathryx home">
+      <img class="brand-logo" src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt="SATHRYX logo"><span class="brand-wordmark">SATHRYX<span class="brand-dot">.</span></span>
+    </a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav-links">
+      <a href="#home" class="active">Home</a>
+      <a href="#about">Our story</a>
+      <a href="#services">What we do</a>
+      <a href="#showcase">Showcase</a>
+      <a href="#founder">Meet the founder</a>
+      <a href="#facilities">What we offer</a>
+      <a href="#contact" class="nav-cta">Let's connect <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <video class="hero-video desktop-video" autoplay muted loop playsinline preload="metadata" poster="">
+        <source src="{{ url_for('static', filename='videos/hero-desktop.mp4') }}" type="video/mp4">
+      </video>
+      <video class="hero-video mobile-video" autoplay muted loop playsinline preload="metadata">
+        <source src="{{ url_for('static', filename='videos/hero-mobile.mp4') }}" type="video/mp4">
+      </video>
+      <div class="hero-shade"></div>
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="eyebrow reveal"><span class="live-dot"></span> A NEW WORLD OF POSSIBILITIES</div>
+        <p class="hero-kicker reveal"><span class="kicker-line"></span> WELCOME TO THE FUTURE</p>
+        <h1 class="hero-title reveal">We turn ideas<br>into <span class="gradient-text" id="typed-word">impact.</span><span class="typing-caret">|</span></h1>
+        <p class="hero-copy reveal">Technology is our canvas. Imagination is our engine.<br class="desktop-break"> We build what moves the world forward.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary magnetic" href="#contact">Start a project <span>↗</span></a>
+          <a class="btn btn-glass magnetic" href="#about"><span class="play-icon">▶</span> Discover SATHRYX</a>
+        </div>
+        <div class="hero-foot reveal"><span>LEARN. CREATE. GROW.</span><span class="scroll-hint">SCROLL TO EXPLORE <b>↓</b></span></div>
+      </div>
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+      <div class="hero-side-note">INNOVATION WITHOUT LIMITS · EST. 2026</div>
+    </section>
+
+    <section class="sathryx-title-section about-section" id="about" aria-label="About SATHRYX">
+      <div class="about-bg" aria-hidden="true"></div><div class="about-shade" aria-hidden="true"></div>
+      <div class="about-inner">
+        <div class="about-content reveal">
+          <span class="title-chip"><span class="live-dot"></span> TECHNOLOGY · CREATIVITY · IMPACT</span>
+          <p class="about-eyebrow">ABOUT SATHRYX</p>
+          <h2>One studio. Three disciplines.<br><span class="about-gradient">One powerful loop.</span></h2>
+          <p class="about-lead">We are here to make a change in the world—by helping ideas move forward, making technology more accessible, and turning creativity into meaningful progress.</p>
+          <p class="about-copy">SATHRYX brings digital, creative and technical work together, supported by an AI-assisted core that helps us move faster without losing the care, quality or clarity behind every solution. From a first idea to a new product, a brand refresh or a growth challenge, we work alongside people and teams to keep learning, building and moving forward.</p>
+          <div class="about-links"><a href="#services">Explore what we do <span>↗</span></a><a href="#contact">Let's build together <span>↗</span></a></div>
+        </div>
+        <div class="about-loop reveal" aria-label="Learn Create Grow">
+          <article class="loop-card"><span class="loop-number">01</span><span class="loop-icon">⌁</span><h3>Learn</h3><p>Stay curious. Explore new skills, technologies and ideas. Share knowledge and make learning accessible.</p><small>KNOWLEDGE · CURIOSITY · DISCOVERY</small></article>
+          <article class="loop-card"><span class="loop-number">02</span><span class="loop-icon">✦</span><h3>Create</h3><p>Design, develop and experiment. Turn ideas and real-world needs into thoughtful digital and technical solutions.</p><small>DESIGN · BUILD · INNOVATION</small></article>
+          <article class="loop-card"><span class="loop-number">03</span><span class="loop-icon">↗</span><h3>Grow</h3><p>Improve, reach people, empower businesses and communities, and turn every project into the next opportunity.</p><small>IMPACT · OUTREACH · PROGRESS</small></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="vision-section section-pad" id="vision">
+      <div class="vision-background" aria-hidden="true"></div><div class="vision-overlay"></div>
+      <div class="section-tag reveal"><span>01</span> / OUR PURPOSE</div>
+      <div class="vision-heading reveal"><p class="small-label">A VISION THAT CONNECTS</p><h2>Technology should<br><em>create opportunity.</em></h2><p>Our focus is not just building products. It is making digital skills, tools and opportunities more accessible.</p></div>
+      <div class="mission-vision-grid">
+        <article class="purpose-card mission-card reveal"><span class="purpose-icon">✦</span><span class="small-label">OUR MISSION</span><h3>Empower local businesses. Enable people.</h3><p>Help local businesses strengthen their identity, reach customers and grow through affordable, practical digital solutions.</p><p>Share technical knowledge, creative skills and outreach opportunities with students and communities—so more people can confidently participate in the digital world.</p></article>
+        <article class="purpose-card vision-card reveal"><span class="purpose-icon">◎</span><span class="small-label">OUR VISION</span><h3>A future where opportunity is connected.</h3><p>Build a community where every local business can access technology, every student can explore their potential and every curious person has a pathway to learn, create and innovate.</p><p>Grow SATHRYX into a collaborative ecosystem of ideas, skills, digital solutions and real-world impact.</p></article>
+      </div>
+      <div class="purpose-pillars reveal"><div><b>01</b><span>LOCAL BUSINESS<br><small>Digital growth & visibility</small></span></div><div><b>02</b><span>STUDENT EMPOWERMENT<br><small>Skills & opportunities</small></span></div><div><b>03</b><span>OPEN ACCESS<br><small>Knowledge for everyone</small></span></div></div>
+    </section>
+
+    <section class="services section-pad" id="services">
+      <div class="section-tag reveal"><span>02</span> / WHAT WE DO</div>
+      <div class="section-heading reveal"><div><p class="small-label">OUR SERVICES & CAPABILITIES</p><h2>Ideas deserve<br><em>great execution.</em></h2></div><p>From visual design and digital platforms to AI, automation and hardware, we help turn practical needs into clear, creative and useful solutions.</p></div>
+      <div class="service-grid expanded-service-grid">
+        <article class="service-card reveal"><div class="card-top"><span>01</span><span class="card-icon">✧</span></div><h3>Poster & Graphic Design</h3><p>Promotional posters, event creatives, social-media graphics, advertisements, banners and brand visuals that communicate clearly and attract attention.</p><div class="card-line"></div><span class="card-caption">CAMPAIGNS · VISUALS · BRANDING</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>02</span><span class="card-icon">◌</span></div><h3>UI/UX Design</h3><p>User-focused interfaces, wireframes, prototypes, design systems and polished experiences for websites and applications.</p><div class="card-line"></div><span class="card-caption">RESEARCH · INTERFACE · EXPERIENCE</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>03</span><span class="card-icon">⌘</span></div><h3>Websites & Web Applications</h3><p>Responsive business websites, landing pages, dashboards, portals, database-backed applications and custom web experiences.</p><div class="card-line"></div><span class="card-caption">WEB · FRONTEND · BACKEND</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>04</span><span class="card-icon">▣</span></div><h3>Mobile & Android Applications</h3><p>Mobile-first solutions, Android apps, app interfaces, useful utilities and connected experiences for phone users.</p><div class="card-line"></div><span class="card-caption">ANDROID · MOBILE · APPLICATIONS</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>05</span><span class="card-icon">✳</span></div><h3>AI Solutions & Generative AI</h3><p>AI assistants, generative creative tools, intelligent workflows, AI integrations, agentic concepts and practical AI-powered products.</p><div class="card-line"></div><span class="card-caption">GENERATIVE AI · ASSISTANTS · AGENTS</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>06</span><span class="card-icon">⟳</span></div><h3>Automation & Digital Workflows</h3><p>Automate repetitive processes, connect tools, streamline tasks and design smarter workflows for people and businesses.</p><div class="card-line"></div><span class="card-caption">WORKFLOWS · INTEGRATION · EFFICIENCY</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>07</span><span class="card-icon">⌁</span></div><h3>Embedded Systems & IoT</h3><p>Microcontroller-based prototypes, PCB concepts, sensor systems, connected devices, hardware integration and IoT explorations.</p><div class="card-line"></div><span class="card-caption">PCB · SENSORS · CONNECTED DEVICES</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>08</span><span class="card-icon">⌬</span></div><h3>Robotics & Engineering Projects</h3><p>Creative robotics, automation prototypes, engineering experiments and technology projects that bridge software and hardware.</p><div class="card-line"></div><span class="card-caption">ROBOTICS · PROTOTYPING · ENGINEERING</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>09</span><span class="card-icon">↗</span></div><h3>Digital Outreach & Promotion</h3><p>Digital presence support, social-media promotion, online visibility, content strategy and campaigns that help businesses connect.</p><div class="card-line"></div><span class="card-caption">OUTREACH · VISIBILITY · CONNECTION</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>10</span><span class="card-icon">◇</span></div><h3>Technical Learning & Workshops</h3><p>Practical sessions, student activities, technical awareness, skill-building workshops and accessible learning experiences.</p><div class="card-line"></div><span class="card-caption">STUDENTS · SKILLS · COMMUNITY</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>11</span><span class="card-icon">✦</span></div><h3>Creative Media & AI Content</h3><p>Creative digital content, video concepts, AI-assisted visuals, presentations, storytelling and promotional media.</p><div class="card-line"></div><span class="card-caption">MEDIA · STORYTELLING · CONTENT</span></article>
+        <article class="service-card reveal"><div class="card-top"><span>12</span><span class="card-icon">∞</span></div><h3>Innovation & Custom Solutions</h3><p>Collaborate with us to explore a challenge, prototype a concept and develop a solution shaped around your needs.</p><div class="card-line"></div><span class="card-caption">IDEATION · COLLABORATION · BUILD</span></article>
+      </div>
+    </section>
+
+    <!-- SATHRYX MEDIA SHOWCASE
+         Add future photos under static/images/showcase/
+         Add future MP4 videos under static/videos/showcase/
+         Replace the sample media paths below when your new assets are ready. -->
+    <section class="showcase-section section-pad" id="showcase" aria-labelledby="showcase-title">
+      <div class="showcase-backdrop" aria-hidden="true"></div>
+      <div class="showcase-inner">
+        <div class="section-tag reveal"><span>03</span> / THE VISUAL SHOWCASE</div>
+        <div class="showcase-heading reveal">
+          <div>
+            <p class="small-label">OUR GENERATIVE AI WORKSHOP</p>
+            <h2 id="showcase-title">Learning together.<br><em>Creating the future.</em></h2>
+          </div>
+          <p>A few moments from our Generative AI workshop — the announcement, hands-on learning, presentation and mentoring that brought everyone together.</p>
+        </div>
+
+        <div class="showcase-toolbar reveal" role="group" aria-label="Filter workshop media">
+          <span class="showcase-toolbar-label">WORKSHOP GALLERY · 11 ITEMS</span>
+          <div class="showcase-filters">
+            <button class="showcase-filter is-active" type="button" data-showcase-filter="all" aria-pressed="true">All media <span>11</span></button>
+            <button class="showcase-filter" type="button" data-showcase-filter="photo" aria-pressed="false">Photos <span>10</span></button>
+            <button class="showcase-filter" type="button" data-showcase-filter="video" aria-pressed="false">Video <span>01</span></button>
+          </div>
+        </div>
+
+        <div class="showcase-grid" id="showcase-grid">
+          <a class="showcase-item showcase-item--feature showcase-poster reveal" data-showcase-type="photo"
+             href="{{ url_for('static', filename='images/generative-ai-workshop-poster.jpg') }}" target="_blank" rel="noopener"
+             aria-label="Open the Generative AI workshop poster">
+            <img src="{{ url_for('static', filename='images/generative-ai-workshop-poster.jpg') }}" alt="SATHRYX Generative AI workshop poster with date, speaker, topic and registration details" loading="lazy">
+            <span class="showcase-image-shade"></span>
+            <span class="showcase-index">01 / WORKSHOP ANNOUNCEMENT</span>
+            <span class="showcase-item-copy"><small>SATHRYX · GENERATIVE AI</small><strong>Think. Create. Build.</strong><span>Our workshop invitation <b>↗</b></span></span>
+            <span class="showcase-corner">↗</span>
+          </a>
+
+          <a class="showcase-item reveal" data-showcase-type="photo"
+             href="{{ url_for('static', filename='images/workshop-students-learning.webp') }}" target="_blank" rel="noopener"
+             aria-label="Open photo of students learning at the workshop">
+            <img src="{{ url_for('static', filename='images/workshop-students-learning.webp') }}" alt="Students gathered around a computer during the SATHRYX workshop" loading="lazy">
+            <span class="showcase-image-shade"></span>
+            <span class="showcase-index">02 / HANDS-ON LEARNING</span>
+            <span class="showcase-item-copy"><small>STUDENTS · TECHNOLOGY</small><strong>Learning together.</strong></span>
+            <span class="showcase-corner">↗</span>
+          </a>
+
+          <a class="showcase-item reveal" data-showcase-type="photo"
+             href="{{ url_for('static', filename='images/generative-ai-workshop-presentation.webp') }}" target="_blank" rel="noopener"
+             aria-label="Open photo of the workshop presentation">
+            <img src="{{ url_for('static', filename='images/generative-ai-workshop-presentation.webp') }}" alt="Generative AI workshop presentation displayed on a computer screen" loading="lazy">
+            <span class="showcase-image-shade"></span>
+            <span class="showcase-index">03 / SHARING KNOWLEDGE</span>
+            <span class="showcase-item-copy"><small>GENERATIVE AI · PRESENTATION</small><strong>Ideas brought to life.</strong></span>
+            <span class="showcase-corner">↗</span>
+          </a>
+
+          <a class="showcase-item reveal" data-showcase-type="photo"
+             href="{{ url_for('static', filename='images/workshop-mentoring-session.webp') }}" target="_blank" rel="noopener"
+             aria-label="Open photo of the workshop mentoring session">
+            <img src="{{ url_for('static', filename='images/workshop-mentoring-session.webp') }}" alt="Workshop mentor guiding students during a computer learning session" loading="lazy">
+            <span class="showcase-image-shade"></span>
+            <span class="showcase-index">04 / MENTORING</span>
+            <span class="showcase-item-copy"><small>GUIDANCE · COLLABORATION</small><strong>Growing through guidance.</strong></span>
+            <span class="showcase-corner">↗</span>
+          </a>
+
+          <div class="showcase-item showcase-video-item showcase-workshop-video reveal" data-showcase-type="video">
+            <video controls playsinline preload="metadata"
+                   poster="{{ url_for('static', filename='images/workshop-students-learning.webp') }}"
+                   aria-label="Video from the SATHRYX Generative AI workshop">
+              <source src="{{ url_for('static', filename='videos/generative-ai-workshop.mp4') }}" type="video/mp4">
+              Your browser does not support HTML video.
+            </video>
+            <span class="showcase-video-label"><i></i> 05 / WORKSHOP VIDEO</span>
+            <div class="showcase-video-caption"><small>REAL WORKSHOP MOMENTS</small><strong>Experience the learning in action.</strong></div>
+          </div>
+
+          <a class="showcase-item reveal showcase-new-media" data-showcase-type="photo" href="{{ url_for('static', filename='images/showcase-ai-music.jpeg') }}" target="_blank" rel="noopener" aria-label="Open Generative AI music challenge certificate graphic">
+            <img src="{{ url_for('static', filename='images/showcase-ai-music.jpeg') }}" alt="SATHRYX Generative AI music generation challenge best performer awards" loading="lazy">
+            <span class="showcase-image-shade"></span><span class="showcase-index">06 / AI MUSIC CHALLENGE</span><span class="showcase-item-copy"><small>GENERATIVE AI · MUSIC</small><strong>AI music challenge.</strong></span><span class="showcase-corner">↗</span>
+          </a>
+          <a class="showcase-item reveal showcase-new-media" data-showcase-type="photo" href="{{ url_for('static', filename='images/showcase-participants.jpeg') }}" target="_blank" rel="noopener" aria-label="Open Generative AI workshop participant list">
+            <img src="{{ url_for('static', filename='images/showcase-participants.jpeg') }}" alt="SATHRYX Generative AI workshop participant list" loading="lazy">
+            <span class="showcase-image-shade"></span><span class="showcase-index">07 / PARTICIPANTS</span><span class="showcase-item-copy"><small>COMMUNITY · LEARNING</small><strong>Our workshop community.</strong></span><span class="showcase-corner">↗</span>
+          </a>
+          <a class="showcase-item reveal showcase-new-media" data-showcase-type="photo" href="{{ url_for('static', filename='images/showcase-ai-image.jpeg') }}" target="_blank" rel="noopener" aria-label="Open Generative AI image generation challenge award graphic">
+            <img src="{{ url_for('static', filename='images/showcase-ai-image.jpeg') }}" alt="SATHRYX Generative AI image generation challenge award graphic" loading="lazy">
+            <span class="showcase-image-shade"></span><span class="showcase-index">08 / IMAGE GENERATION</span><span class="showcase-item-copy"><small>GENERATIVE AI · VISUALS</small><strong>Creative image generation.</strong></span><span class="showcase-corner">↗</span>
+          </a>
+          <a class="showcase-item reveal showcase-new-media" data-showcase-type="photo" href="{{ url_for('static', filename='images/showcase-ai-video.jpeg') }}" target="_blank" rel="noopener" aria-label="Open Generative AI video generation challenge award graphic">
+            <img src="{{ url_for('static', filename='images/showcase-ai-video.jpeg') }}" alt="SATHRYX Generative AI video generation challenge award graphic" loading="lazy">
+            <span class="showcase-image-shade"></span><span class="showcase-index">09 / VIDEO GENERATION</span><span class="showcase-item-copy"><small>GENERATIVE AI · VIDEO</small><strong>Stories in motion.</strong></span><span class="showcase-corner">↗</span>
+          </a>
+          <a class="showcase-item reveal showcase-new-media" data-showcase-type="photo" href="{{ url_for('static', filename='images/showcase-workshop.jpeg') }}" target="_blank" rel="noopener" aria-label="Open SATHRYX workshop celebration collage">
+            <img src="{{ url_for('static', filename='images/showcase-workshop.jpeg') }}" alt="SATHRYX workshop celebration and student learning collage" loading="lazy">
+            <span class="showcase-image-shade"></span><span class="showcase-index">10 / WORKSHOP HIGHLIGHTS</span><span class="showcase-item-copy"><small>WORKSHOP · CELEBRATION</small><strong>Learning and achievement.</strong></span><span class="showcase-corner">↗</span>
+          </a>
+          <a class="showcase-item reveal showcase-new-media" data-showcase-type="photo" href="{{ url_for('static', filename='images/showcase-digital-rangoli.jpeg') }}" target="_blank" rel="noopener" aria-label="Open SATHRYX Digital Rangoli event poster">
+            <img src="{{ url_for('static', filename='images/showcase-digital-rangoli.jpeg') }}" alt="SATHRYX Digital Rangoli Festival of Lights event poster" loading="lazy">
+            <span class="showcase-image-shade"></span><span class="showcase-index">11 / DIGITAL RANGOLI</span><span class="showcase-item-copy"><small>CREATIVITY · FESTIVAL</small><strong>Digital art and tradition.</strong></span><span class="showcase-corner">↗</span>
+          </a>
+        </div>
+
+        <div class="showcase-footer reveal">
+          <span><i></i> SATHRYX · LEARN · CREATE · GROW</span>
+          <a href="#contact">Want to collaborate? <b>Let’s connect ↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="facilities-section section-pad" id="facilities" aria-labelledby="facilities-title">
+      <div class="facilities-bg-placeholder" aria-hidden="true"></div>
+      <div class="facilities-inner">
+        <div class="section-tag reveal"><span>04</span> / BUILD · BRAND · GROW</div>
+        <div class="facilities-heading reveal">
+          <div><p class="small-label">A CREATIVE DIGITAL PARTNER</p><h2 id="facilities-title">Everything your idea needs.<br><em>All in one place.</em></h2></div>
+          <p>From your first online presence to the visuals and promotion that help people find you, SATHRYX brings practical digital services together for businesses, creators and learners.</p>
+        </div>
+
+        <div class="facility-grid">
+          <article class="facility-card facility-card--web reveal"><span class="facility-icon">⌘</span><span class="facility-step">01 / GET ONLINE</span><h3>Websites that work for you</h3><p>Professional, mobile-friendly business sites and landing pages, with WhatsApp integration, contact or booking flows, and a clear foundation for search visibility.</p><div class="facility-tags"><span>WEBSITE DESIGN</span><span>MOBILE READY</span><span>SEO BASICS</span></div></article>
+          <article class="facility-card facility-card--creative reveal"><span class="facility-icon">✧</span><span class="facility-step">02 / LOOK DISTINCTIVE</span><h3>Creative that gets noticed</h3><p>Custom posters, brand visuals, social-media designs, banners and promotional content shaped around your business and the people you want to reach.</p><div class="facility-tags"><span>POSTERS</span><span>BRANDING</span><span>SOCIAL CONTENT</span></div></article>
+          <article class="facility-card facility-card--growth reveal"><span class="facility-icon">↗</span><span class="facility-step">03 / REACH MORE PEOPLE</span><h3>Promotion with purpose</h3><p>Share your offers, services and stories through engaging digital campaigns and local outreach that makes it easier for customers to discover you.</p><div class="facility-tags"><span>CAMPAIGNS</span><span>LOCAL REACH</span><span>CONTENT</span></div></article>
+          <article class="facility-card facility-card--labs reveal"><span class="facility-icon">✳</span><span class="facility-step">04 / EXPLORE WHAT'S NEXT</span><h3>Smart tools & learning</h3><p>Explore AI-assisted ads and creative, practical automation, custom digital tools, technical workshops and skill-building opportunities for students.</p><div class="facility-tags"><span>AI & AUTOMATION</span><span>WORKSHOPS</span><span>STUDENT SUPPORT</span></div></article>
+        </div>
+
+        <div class="facilities-media-grid">
+          <a class="facility-poster facility-poster--main reveal" href="{{ url_for('static', filename='images/sathryx-services-poster.jpeg') }}" target="_blank" rel="noopener" aria-label="Open the SATHRYX services poster">
+            <img src="{{ url_for('static', filename='images/sathryx-services-poster.jpeg') }}" alt="SATHRYX overview of web, creative, growth, technology and learning services" loading="lazy">
+            <span class="facility-image-caption"><small>THE SATHRYX ECOSYSTEM</small><strong>One platform. Endless possibilities.</strong><b>↗</b></span>
+          </a>
+          <a class="facility-poster facility-poster--digital reveal" href="{{ url_for('static', filename='images/sathryx-digital-solutions.jpeg') }}" target="_blank" rel="noopener" aria-label="Open the SATHRYX digital solutions poster">
+            <img src="{{ url_for('static', filename='images/sathryx-digital-solutions.jpeg') }}" alt="SATHRYX digital solutions for local businesses, featuring website, design, promotion and AI ad services" loading="lazy">
+            <span class="facility-image-caption"><small>MADE FOR LOCAL BUSINESS</small><strong>Get online. Grow with confidence.</strong><b>↗</b></span>
+          </a>
+          <div class="facility-ad reveal">
+            <div class="facility-ad-heading"><span class="ad-live-dot"></span><div><small>THE SATHRYX BUSINESS AD</small><strong>See what we can create together.</strong></div><span class="ad-mark">S<span>✦</span></span></div>
+            <video controls playsinline preload="metadata" poster="{{ url_for('static', filename='images/sathryx-digital-solutions.jpeg') }}" aria-label="SATHRYX business advertisement video">
+              <source src="{{ url_for('static', filename='videos/sathryx-business-ad.mp4') }}" type="video/mp4">
+              Your browser does not support HTML video.
+            </video>
+            <div class="facility-ad-footer"><span>CREATIVE · DIGITAL · GROWTH</span><a href="#contact">Have a project? <b>Let’s talk ↗</b></a></div>
+          </div>
+        </div>
+        <div class="facility-promise reveal"><span>FOR BUSINESSES <b>Build → Brand → Promote → Grow</b></span><i></i><span>FOR LEARNERS <b>Learn → Build → Showcase → Launch</b></span></div>
+      </div>
+    </section>
+
+    <section class="founder-cta" id="founder" aria-labelledby="founder-title">
+      <div class="founder-cta-bg" aria-hidden="true"></div>
+      <div class="founder-cta-inner">
+        <div class="founder-portrait-wrap reveal">
+          <img src="{{ url_for('static', filename='images/founder.jpeg') }}" alt="Sahaya Sathish S, Founder of SATHRYX" loading="lazy">
+          <span class="founder-portrait-glow" aria-hidden="true"></span>
+          <span class="founder-portrait-caption"><small>FOUNDER &amp; DIRECTOR</small><strong>Sahaya Sathish S</strong></span>
+        </div>
+        <div class="founder-cta-copy reveal">
+          <p class="small-label">A NOTE FROM OUR FOUNDER</p>
+          <h2 id="founder-title">Your next step<br>starts with a <em>conversation.</em></h2>
+          <p class="founder-message">At SATHRYX, every meaningful result begins by understanding your goals. Share what you have in mind, and I’ll personally make sure your enquiry reaches the right team member. We’ll be in touch within one business day to discuss a clear way forward.</p>
+          <div class="founder-signoff"><span class="founder-signature">Sahaya Sathish S</span><span>Founder, SATHRYX</span></div>
+          <a href="#contact" class="btn btn-primary founder-cta-button">Tell us about your project <span>↗</span></a>
+          <span class="founder-response-note"><i></i> A personal response within one business day</span>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="contact section-pad" id="contact">
+      <div class="section-tag reveal"><span>06</span> / YOUR NEXT CHAPTER</div>
+      <div class="contact-layout">
+        <div class="contact-copy reveal"><p class="small-label">BUSINESS PROJECT ENQUIRIES</p><h2>Let's build your<br><em>next advantage.</em></h2><p>Tell us what your business needs. Share a few details and our team will contact you within one business day to discuss the right solution.</p>
+          <div class="contact-direct"><span class="contact-icon">✉</span><div><small>EMAIL US</small><a href="mailto:sathryx@gmail.com">sathryx@gmail.com</a></div></div>
+        </div>
+        <form class="contact-form reveal" method="POST" action="{{ url_for('home') }}#contact">
+          <div class="form-heading">REQUEST A BUSINESS CONSULTATION <span>✦</span></div>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+          {% endwith %}
+          <div class="order-form-fields">
+          <label>Your name<input name="name" type="text" autocomplete="name" placeholder="Full name" required></label>
+          <label>Business / company name<input name="business_name" type="text" autocomplete="organization" placeholder="Your business name" required></label>
+          <label>Business email<input name="email" type="email" autocomplete="email" placeholder="you@company.com" required></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Include country code" required></label>
+          </div>
+          <label>Which business service do you need?
+            <select name="service" required><option value="">Select a service</option><option>Business website or e-commerce store</option><option>Web application, portal or custom software</option><option>Mobile or Android application</option><option>AI solution or generative AI integration</option><option>Data management, analytics or dashboard</option><option>Business process automation or workflow integration</option><option>Embedded systems, IoT or connected devices</option><option>Robotics or engineering solution</option><option>UI/UX design or product experience</option><option>Branding, graphic design or creative content</option><option>Digital promotion, campaigns or online visibility</option><option>Custom business technology solution</option></select>
+          </label>
+          <label>Project details<textarea name="message" rows="4" placeholder="What would you like to build or improve? Include your goals, key requirements and preferred timeline." required></textarea></label>
+          <button class="btn btn-primary submit-btn" type="submit">Request a consultation <span>↗</span></button>
+          <p class="form-note">Your details are used to respond to this business enquiry. We aim to contact you within one business day.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="learning-section" id="learning" aria-labelledby="learning-title">
+      <div class="learning-backdrop" aria-hidden="true"></div>
+      <div class="learning-inner">
+        <div class="learning-intro">
+          <div class="learning-intro-copy reveal">
+            <p class="small-label">SATHRYX LEARNING · LEARN BY BUILDING</p>
+            <h2 id="learning-title">Curiosity today.<br><em>Confidence for tomorrow.</em></h2>
+            <p>Explore technology with clear guidance, practical activities and room to ask questions. Start with the fundamentals, then put what you learn into practice.</p>
+            <div class="learning-trust-points"><span><i>✦</i> Beginner-friendly guidance</span><span><i>✦</i> Practical, hands-on learning</span><span><i>✦</i> A supportive place to grow</span></div>
+            <a class="btn btn-primary learning-cta" href="{{ url_for('enroll') }}">Enroll now <span>↗</span></a>
+          </div>
+          <figure class="learning-hero-image reveal"><img src="{{ url_for('static', filename='images/sathryx-learners.jpg') }}" alt="SATHRYX mentor guiding learners through a hands-on robotics and technology project" loading="lazy"><figcaption>Learn together. Build something real.</figcaption></figure>
+        </div>
+
+        <div class="learning-courses-heading reveal"><div><p class="small-label">CHOOSE YOUR LEARNING PATH</p><h3>Skills you can <em>put to work.</em></h3></div><p>Short introductions, guided practice and project-based exploration across programming, AI and connected technology.</p></div>
+        <div class="learning-course-grid">
+          <article class="learning-course reveal"><span class="learning-course-icon icon-c">C</span><span class="learning-course-level">PROGRAMMING · FIRMWARE</span><h4>Embedded C</h4><p>Learn C fundamentals for microcontrollers, including memory, peripherals and simple firmware projects.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-py">Py</span><span class="learning-course-level">PROGRAMMING · AUTOMATION</span><h4>Python</h4><p>Build a strong programming foundation through readable code, problem-solving and useful mini projects.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-cpp">C++</span><span class="learning-course-level">PROGRAMMING · OOP</span><h4>C++</h4><p>Practice core syntax, object-oriented concepts and structured approaches to coding challenges.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-genai">✧</span><span class="learning-course-level">CREATIVE TECHNOLOGY</span><h4>Generative AI</h4><p>Explore prompts and generative tools for text and visuals, with thoughtful and responsible use.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-ai">AI</span><span class="learning-course-level">INTELLIGENT SYSTEMS</span><h4>Artificial Intelligence</h4><p>Understand AI concepts and how intelligent features can help solve practical problems.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-embedded">⌘</span><span class="learning-course-level">HARDWARE · SOFTWARE</span><h4>Embedded Systems</h4><p>Connect software with real hardware through microcontrollers, inputs, outputs and sensors.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-web">&lt;/&gt;</span><span class="learning-course-level">DESIGN · DEVELOPMENT</span><h4>Web Development</h4><p>Create responsive web pages and explore the building blocks behind interactive websites.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-iot">◎</span><span class="learning-course-level">CONNECTED DEVICES</span><h4>Internet of Things</h4><p>Discover how sensors, devices and networks work together in connected projects.</p></article>
+          <article class="learning-course reveal"><span class="learning-course-icon icon-aiml">ML</span><span class="learning-course-level">DATA · MACHINE LEARNING</span><h4>AI &amp; Machine Learning</h4><p>Get introduced to data, model training and evaluation through approachable examples.</p></article>
+        </div>
+
+        <section class="learning-journey reveal" aria-labelledby="learning-journey-title">
+          <div class="learning-journey-copy"><p class="small-label">A PERSONAL LEARNING JOURNEY</p><h3 id="learning-journey-title">Every achievement<br><em>begins with a first step.</em></h3><p>I’m Sahaya Sathish S. My own school results and learning milestones remind me that progress comes from curiosity, steady effort and the right support. At SATHRYX, we’re here to help each learner build confidence and keep moving forward—without promising the same result for everyone.</p><div class="journey-result"><span>MY CLASS XII RESULT</span><strong>510 <small>· PASS</small></strong><span>My personal academic milestone</span></div></div>
+          <div class="learning-journey-gallery"><figure class="journey-award"><img src="{{ url_for('static', filename='images/sathryx-award-ceremony.jpeg') }}" alt="Sahaya Sathish S at a community award ceremony" loading="lazy"><figcaption>A milestone celebrated with the community</figcaption></figure><figure class="journey-marks"><img src="{{ url_for('static', filename='images/sahaya-academic-results.jpeg') }}" alt="Sahaya Sathish S's Class XII result record showing a total of 510 and PASS" loading="lazy"><figcaption>My Class XII result record</figcaption></figure></div>
+        </section>
+
+        <div class="learning-tuition reveal">
+          <div class="tuition-image"><img src="{{ url_for('static', filename='images/workshop-students-learning.webp') }}" alt="Students learning together in a guided technology session" loading="lazy"></div>
+          <div class="tuition-copy"><span class="learning-course-level">FOR SCHOOL STUDENTS</span><h3>School tuition at SATHRYX</h3><p>Supportive, focused tuition to help school students strengthen subject understanding, build good study habits and approach learning with confidence. Contact us to ask about subjects, classes and availability.</p><div class="tuition-actions"><a class="btn btn-primary learning-cta" href="{{ url_for('enroll') }}?type=school">Enroll for tuition <span>↗</span></a><a class="learning-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=SATHRYX" target="_blank" rel="noopener">Find SATHRYX on Google Maps <span>↗</span></a></div></div>
+        </div>
+        <p class="learning-footnote">Course structure, class format and availability can be discussed with the SATHRYX team.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer" id="footer">
+    <div class="footer-top">
+      <div class="footer-brand-block"><a class="brand" href="#home"><img class="brand-logo" src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt="SATHRYX logo"><span class="brand-wordmark">SATHRYX<span class="brand-dot">.</span></span></a><p>Learn · Create · Grow<br>Technology and learning, built around real ideas.</p><div class="footer-socials" aria-label="SATHRYX social profiles">
+        <a href="https://www.instagram.com/sathryx.tech" target="_blank" rel="noopener noreferrer" aria-label="SATHRYX on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r=".8" class="social-dot"/></svg></a>
+        <a href="https://www.linkedin.com/in/sathryx-tech-2b6483436/" target="_blank" rel="noopener noreferrer" aria-label="SATHRYX on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5v.1M10 19v-6a4 4 0 0 1 8 0v6M10 10v9"/></svg></a>
+      </div></div>
+      <nav class="footer-links" aria-label="Footer navigation"><h3>EXPLORE</h3><a href="#home">Home</a><a href="#about">Our story</a><a href="#vision">Our vision</a><a href="#services">Business services</a><a href="#showcase">Showcase</a><a href="#facilities">What we offer</a><a href="#founder">Founder</a><a href="#contact">Business enquiry</a><a href="#learning">SATHRYX Learning</a></nav>
+      <div class="footer-reachout"><h3>LET’S TALK</h3><p>Have a project or learning goal in mind? Reach out and tell us what you’d like to make possible.</p><a class="footer-contact-button footer-whatsapp" href="https://wa.me/919372344126?text=Hello%20SATHRYX%2C%20I%27d%20like%20to%20discuss%20a%20project%20or%20learning%20goal." target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span> Message us on WhatsApp ↗</a><a class="footer-contact-button footer-email" href="mailto:sathryx@gmail.com?subject=SATHRYX%20enquiry&amp;body=Hello%20SATHRYX%2C%0A%0AI%27d%20like%20to%20discuss%3A%20">✉ Email sathryx@gmail.com ↗</a><a class="footer-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Sathryx" target="_blank" rel="noopener noreferrer">SATHRYX on Google Maps ↗</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 SATHRYX. BUILT FOR WHAT’S NEXT.</span><a href="#home">Back to top ↑</a></div>
+  </footer>
+  {% include 'partials/ai_guide.html' %}
+  <script src="{{ url_for('static', filename='js/ai-guide.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

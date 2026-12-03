@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+  <title>SATHRYX Admin</title>
+  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='images/sathryx-logo.webp') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="enroll-page admin-page">
+  <div class="enroll-page-bg" aria-hidden="true"></div>
+  <header class="enroll-header"><a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt=""><span class="brand-wordmark">SATHRYX<span class="brand-dot">.</span></span></a><a class="enroll-back" href="{{ url_for('home') }}">Open website ↗</a></header>
+  <main class="admin-main">
+    {% if not configured %}
+      <section class="enroll-card admin-login-card"><p class="enroll-eyebrow"><i></i> PRIVATE DASHBOARD</p><h1>Admin access<br><em>needs setup.</em></h1><p>Set <code>SATHRYX_ADMIN_PASSWORD</code> and <code>SATHRYX_SECRET_KEY</code> in the environment before starting Flask. See the Google Sheets setup guide for the PowerShell commands.</p></section>
+    {% elif not authenticated %}
+      <section class="enroll-card admin-login-card"><p class="enroll-eyebrow"><i></i> PRIVATE DASHBOARD</p><h1>Admin <em>sign in.</em></h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+        <form method="POST" action="{{ url_for('admin') }}" class="admin-login-form"><label>Admin password<input type="password" name="password" autocomplete="current-password" required autofocus></label><button class="btn btn-primary enroll-submit" type="submit">Sign in <span>↗</span></button></form>
+      </section>
+    {% else %}
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      <div class="admin-title-row"><div><p class="enroll-eyebrow"><i></i> PRIVATE DASHBOARD</p><h1>Enquiries &amp; <em>enrollments.</em></h1><p>Latest 100 local records in each list.</p></div><form method="POST" action="{{ url_for('admin_logout') }}"><button class="admin-logout" type="submit">Sign out</button></form></div>
+      <section class="admin-table-card"><div class="admin-table-heading"><h2>Enrollment requests</h2><span>{{ enrollments|length }} records</span></div><div class="admin-table-wrap"><table><thead><tr><th>Record ID</th><th>Submitted</th><th>Student</th><th>Contact</th><th>School / college</th><th>Selection</th><th>Estimate</th><th>Address</th><th>Actions</th></tr></thead><tbody>
+        {% for item in enrollments %}<tr><td>{{ item['id'] }}</td><td>{{ item['created_at'] }}</td><td>{{ item['name'] }}<small>{{ item['institution_type'] }}{% if item['standard'] %} · Std {{ item['standard'] }}{% endif %}</small></td><td>{{ item['email'] }}<small>{{ item['phone'] }}</small></td><td>{{ item['institution_name'] }}</td><td>{{ item['subjects'] or item['courses'] }}</td><td>₹{{ '{:,}'.format(item['estimate_inr']) }}<small>{{ item['estimate_basis'] }}</small></td><td>{{ item['address'] }}</td><td class="admin-actions"><a href="{{ url_for('admin_edit_enrollment', record_id=item['id']) }}">Edit</a><form method="POST" action="{{ url_for('admin_delete_enrollment', record_id=item['id']) }}" onsubmit="return confirm('Delete this enrollment record?')"><button type="submit">Delete</button></form></td></tr>
+        {% else %}<tr><td colspan="9" class="admin-empty">No enrollment requests yet.</td></tr>{% endfor %}
+      </tbody></table></div></section>
+      <section class="admin-table-card"><div class="admin-table-heading"><h2>Business enquiries</h2><span>{{ enquiries|length }} records</span></div><div class="admin-table-wrap"><table><thead><tr><th>Record ID</th><th>Submitted</th><th>Name</th><th>Contact</th><th>Business</th><th>Service</th><th>Project details</th><th>Actions</th></tr></thead><tbody>
+        {% for item in enquiries %}<tr><td>{{ item['id'] }}</td><td>{{ item['created_at'] }}</td><td>{{ item['name'] }}</td><td>{{ item['email'] }}<small>{{ item['phone'] }}</small></td><td>{{ item['business_name'] }}</td><td>{{ item['service'] }}</td><td>{{ item['message'] }}</td><td class="admin-actions"><a href="{{ url_for('admin_edit_enquiry', record_id=item['id']) }}">Edit</a><form method="POST" action="{{ url_for('admin_delete_enquiry', record_id=item['id']) }}" onsubmit="return confirm('Delete this business enquiry?')"><button type="submit">Delete</button></form></td></tr>
+        {% else %}<tr><td colspan="8" class="admin-empty">No business enquiries yet.</td></tr>{% endfor %}
+      </tbody></table></div></section>
+    {% endif %}
+  </main>
+</body>
+</html>

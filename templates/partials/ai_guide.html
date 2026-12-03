@@ -1,0 +1,14 @@
+<div class="ai-guide-widget">
+  <button class="ai-guide-launcher" type="button" aria-expanded="false" aria-controls="ai-guide-panel" aria-label="Open SATHRYX AI Guide">
+    <span class="ai-guide-symbol" aria-hidden="true"><img src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt=""></span><span>AI</span>
+  </button>
+  <section class="ai-guide-panel" id="ai-guide-panel" role="dialog" aria-label="SATHRYX AI Guide" hidden>
+    <header class="ai-guide-header"><div><span class="ai-guide-header-icon"><img src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt=""></span><div><strong>SATHRYX AI GUIDE</strong><small>Ask about our services and learning</small></div></div><button class="ai-guide-close" type="button" aria-label="Close chat">×</button></header>
+    <div class="ai-guide-messages" id="ai-guide-messages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="ai-chat-message ai-chat-assistant">Hello! I can explain SATHRYX’s mission, business services, courses, tuition, enrollment and sample fees. What would you like to know?</div>
+    </div>
+    <div class="ai-guide-suggestions" aria-label="Suggested questions"><button type="button">What courses do you offer?</button><button type="button">What does tuition cost?</button><button type="button">What services do you provide?</button></div>
+    <form class="ai-guide-form" id="ai-guide-form"><label class="sr-only" for="ai-guide-input">Ask SATHRYX a question</label><input id="ai-guide-input" name="question" type="text" autocomplete="off" placeholder="Ask a question…" required><button type="submit" aria-label="Send message">↑</button></form>
+    <p class="ai-guide-note">Answers use information published on this website.</p>
+  </section>
+</div>

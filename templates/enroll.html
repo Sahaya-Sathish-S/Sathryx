@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070817">
+  <meta name="description" content="Enroll in a SATHRYX technology course or school tuition program.">
+  <title>Enroll | SATHRYX Learning</title>
+  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='images/sathryx-logo.webp') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="enroll-page">
+  <div class="enroll-page-bg" aria-hidden="true"></div>
+  <header class="enroll-header">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="SATHRYX home"><img class="brand-logo" src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt=""><span class="brand-wordmark">SATHRYX<span class="brand-dot">.</span></span></a>
+    <a class="enroll-back" href="{{ url_for('home') }}#learning">← Back to learning</a>
+  </header>
+  <main class="enroll-main">
+    <section class="enroll-card" aria-labelledby="enroll-title">
+      <div class="enroll-heading">
+        <span class="enroll-eyebrow"><i></i> SATHRYX LEARNING</span>
+        <h1 id="enroll-title">Your learning<br><em>starts here.</em></h1>
+        <p>A few details help us recommend the right class. It takes about a minute.</p>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endif %}
+      {% endwith %}
+      <form class="enroll-form" id="enroll-form" method="POST" action="{{ url_for('enroll') }}" novalidate>
+        <div class="enroll-fields-grid">
+          <label>Student name<input name="name" type="text" autocomplete="name" placeholder="Full name" required></label>
+          <label>Student / parent email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Contact number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Phone number" required></label>
+          <label>School or college<select name="institution_type" id="institution-type" required><option value="">Choose one</option><option value="school">School</option><option value="college">College</option></select></label>
+          <label class="enroll-wide">School / college name<input name="institution_name" type="text" autocomplete="organization" placeholder="Name of your institution" required></label>
+          <label class="enroll-wide">Address<textarea name="address" rows="2" autocomplete="street-address" placeholder="Your current address" required></textarea></label>
+        </div>
+
+        <div class="enroll-choice-panel" id="school-options" hidden>
+          <label class="enroll-select-label">Standard<select name="standard" id="school-standard"><option value="">Choose standard</option>{% for standard in range(1, 13) %}<option value="{{ standard }}">{{ standard }}{{ 'st' if standard == 1 else 'nd' if standard == 2 else 'rd' if standard == 3 else 'th' }} standard</option>{% endfor %}</select></label>
+          <fieldset class="enroll-check-group" id="subject-group"><legend>Subjects <small>Choose one or more</small></legend><div class="enroll-check-grid">{% for subject in school_subjects %}<label class="enroll-check"><input type="checkbox" name="subjects" value="{{ subject }}"><span>{{ subject }}</span></label>{% endfor %}</div></fieldset>
+        </div>
+
+        <fieldset class="enroll-check-group" id="college-options" hidden><legend>Choose your course<small>Select one or more</small></legend><div class="enroll-check-grid course-check-grid">{% for course, fee in course_fees.items() %}<label class="enroll-check course-check"><input type="checkbox" name="courses" value="{{ course }}" data-fee="{{ fee }}"><span>{{ course }}<small>Sample estimate ₹{{ '{:,}'.format(fee) }}</small></span></label>{% endfor %}</div></fieldset>
+
+        <aside class="enroll-estimate" aria-live="polite">
+          <span class="estimate-icon">✦</span><div><small>YOUR ESTIMATED FEE</small><strong id="estimate-amount">Choose school or college to begin</strong><p id="estimate-note">Indicative sample pricing; SATHRYX will confirm the final fee with you.</p></div>
+        </aside>
+        <button class="btn btn-primary enroll-submit" type="submit">Review my enrollment <span>↗</span></button>
+        <p class="enroll-privacy-note">Your details are used only to follow up about this learning enquiry. No payment is taken here.</p>
+      </form>
+    </section>
+  </main>
+  {% include 'partials/ai_guide.html' %}
+  <script src="{{ url_for('static', filename='js/ai-guide.js') }}" defer></script>
+  <script>
+    (() => {
+      const form = document.getElementById('enroll-form');
+      const typeSelect = document.getElementById('institution-type');
+      const schoolPanel = document.getElementById('school-options');
+      const collegePanel = document.getElementById('college-options');
+      const standard = document.getElementById('school-standard');
+      const amount = document.getElementById('estimate-amount');
+      const note = document.getElementById('estimate-note');
+      const schoolRate = {{ school_fee_per_subject|tojson }};
+      const money = new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0});
+
+      function updateEstimate() {
+        const type = typeSelect.value;
+        const schoolSubjects = [...form.querySelectorAll('input[name="subjects"]:checked')];
+        const collegeCourses = [...form.querySelectorAll('input[name="courses"]:checked')];
+        if (type === 'school') {
+          amount.textContent = schoolSubjects.length ? `${money.format(schoolSubjects.length * schoolRate)} / month` : `From ${money.format(schoolRate)} / subject / month`;
+          note.textContent = '₹100 per selected subject per month. The final fee is confirmed by SATHRYX.';
+        } else if (type === 'college') {
+          const total = collegeCourses.reduce((sum, input) => sum + Number(input.dataset.fee || 0), 0);
+          amount.textContent = collegeCourses.length ? `${money.format(total)} total` : 'Select a course to see your estimate';
+          note.textContent = 'Sample course estimates; the final fee and duration are confirmed by SATHRYX.';
+        } else {
+          amount.textContent = 'Choose school or college to begin';
+          note.textContent = 'Indicative sample pricing. SATHRYX will confirm the final fee with you.';
+        }
+      }
+
+      function updateType() {
+        const type = typeSelect.value;
+        schoolPanel.hidden = type !== 'school';
+        collegePanel.hidden = type !== 'college';
+        standard.required = type === 'school';
+        standard.disabled = type !== 'school';
+        form.querySelectorAll('input[name="subjects"]').forEach(input => input.disabled = type !== 'school');
+        form.querySelectorAll('input[name="courses"]').forEach(input => input.disabled = type !== 'college');
+        updateEstimate();
+      }
+
+      typeSelect.addEventListener('change', updateType);
+      form.querySelectorAll('input[name="subjects"], input[name="courses"]').forEach(input => input.addEventListener('change', updateEstimate));
+      form.addEventListener('submit', event => {
+        const requiredFields = [...form.querySelectorAll('[required]:not(:disabled)')];
+        const missing = requiredFields.find(field => !field.checkValidity());
+        if (missing) {
+          event.preventDefault();
+          missing.focus();
+          missing.reportValidity?.();
+          return;
+        }
+        const selected = typeSelect.value === 'school'
+          ? form.querySelector('input[name="subjects"]:checked')
+          : form.querySelector('input[name="courses"]:checked');
+        if (!selected) {
+          event.preventDefault();
+          const group = typeSelect.value === 'school' ? document.getElementById('subject-group') : collegePanel;
+          group.scrollIntoView({behavior:'smooth', block:'center'});
+          group.classList.add('needs-choice');
+          setTimeout(() => group.classList.remove('needs-choice'), 900);
+        }
+      });
+
+      if (new URLSearchParams(location.search).get('type') === 'school') typeSelect.value = 'school';
+      updateType();
+    })();
+  </script>
+</body>
+</html>

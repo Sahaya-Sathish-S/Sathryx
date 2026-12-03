@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070817">
+  <title>Enrollment request received | SATHRYX</title>
+  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='images/sathryx-logo.webp') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="enroll-page">
+  <div class="enroll-page-bg" aria-hidden="true"></div>
+  <header class="enroll-header"><a class="brand" href="{{ url_for('home') }}" aria-label="SATHRYX home"><img class="brand-logo" src="{{ url_for('static', filename='images/sathryx-logo.webp') }}" alt=""><span class="brand-wordmark">SATHRYX<span class="brand-dot">.</span></span></a><a class="enroll-back" href="{{ url_for('home') }}#learning">Back to SATHRYX</a></header>
+  <main class="enroll-main">
+    <section class="enroll-card confirmation-card" aria-labelledby="confirmation-title">
+      <div class="confirmation-check" aria-hidden="true">✓</div>
+      <div class="enroll-heading"><span class="enroll-eyebrow"><i></i> REQUEST RECEIVED</span><h1 id="confirmation-title">Thank you, {{ name }}.<br><em>We’re glad you’re here.</em></h1><p>Your enrollment request is with the SATHRYX team. We’ll contact you to confirm the class, availability and final fee before your place is confirmed.</p></div>
+      <div class="confirmation-summary">
+        <div><span>Enrollment type</span><strong>{{ 'School tuition' if institution_type == 'school' else 'Technology course' }}</strong></div>
+        <div><span>{{ 'School' if institution_type == 'school' else 'College' }}</span><strong>{{ institution_name }}</strong></div>
+        {% if institution_type == 'school' %}<div><span>Standard</span><strong>{{ standard }}{{ 'st' if standard == '1' else 'nd' if standard == '2' else 'rd' if standard == '3' else 'th' }}</strong></div><div><span>Subjects</span><strong>{{ subjects|join(', ') }}</strong></div>
+        {% else %}<div class="summary-wide"><span>Selected courses</span><strong>{{ courses|join(', ') }}</strong></div>{% endif %}
+        <div class="summary-wide"><span>Address</span><strong>{{ address }}</strong></div>
+        <div><span>Contact email</span><strong>{{ email }}</strong></div><div><span>Contact number</span><strong>{{ phone }}</strong></div>
+        <div class="summary-estimate summary-wide"><span>Indicative fee estimate · {{ estimate_basis }}{% if institution_type == 'school' %} · ₹100 per subject / month{% endif %}</span><strong>₹{{ '{:,}'.format(estimate_inr) }}</strong></div>
+      </div>
+      <p class="confirmation-note">This is a request, not a payment or confirmed seat. The estimate is for planning; SATHRYX will confirm the final details with you.</p>
+      <a class="btn btn-primary enroll-submit confirmation-button" href="{{ url_for('home') }}#learning">Return to SATHRYX Learning <span>↗</span></a>
+    </section>
+  </main>
+  {% include 'partials/ai_guide.html' %}
+  <script src="{{ url_for('static', filename='js/ai-guide.js') }}" defer></script>
+</body>
+</html>
