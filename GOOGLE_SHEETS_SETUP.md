@@ -23,6 +23,14 @@ The Flask app keeps submissions in the local SQLite database. When the Google Sh
 
 The script creates the two tabs and their headings automatically on the first submission. It emails submitted details to `NOTIFY_EMAIL` after receiving the form; email notifications are attempted even if the spreadsheet write fails. If Sheets is unavailable, the website keeps the local SQLite record and records the sync result for the admin dashboard.
 
+## Deploying the forms to Vercel
+
+Vercel runs this Flask project as a Python Function. The function filesystem is read-only except for temporary `/tmp` storage, so the site's local SQLite database is not a durable production store. On Vercel, business enquiries and learning enrollments now submit synchronously to the Google Sheets web app instead of trying to write SQLite first. A form displays success only after the Sheets endpoint confirms that it saved the row.
+
+In **Vercel → Project → Settings → Environment Variables**, add `SATHRYX_FORM_STORAGE` with value `sheets`, `GOOGLE_SHEETS_WEB_APP_URL` with the complete Apps Script web app URL ending in `/exec`, and `GOOGLE_SHEETS_TOKEN` with the same private token stored as the Apps Script `API_TOKEN`. Apply them to **Production** (and **Preview** too if you test preview URLs). Add `OPENROUTER_API_KEY` there as well if the live chatbot should use OpenRouter. After saving environment variables, redeploy; Vercel applies changes to new deployments only. PowerShell environment variables from your computer do not automatically reach Vercel.
+
+The Vercel project can auto-detect this Flask app from the root `app.py` and `requirements.txt`; no custom build command or `vercel.json` is needed for this layout. Form submissions are stored in the configured Google Sheets tabs. The admin dashboard's existing record lists read from local SQLite, so they do not provide persistent Vercel records; use the Sheets tabs for production submissions unless a persistent database or Sheets-backed admin view is added.
+
 ### Editing and deleting records
 
 The admin dashboard now lets an authenticated admin edit or delete a local enrollment or business enquiry. After the updated `Code.gs` is deployed, the script adds a `Record ID` column and new submissions are mirrored with their local record IDs; admin edits/deletions then target that exact Sheets row. Existing spreadsheet rows from before this update have no ID and cannot be matched automatically. To enable edits/deletions for those older rows, copy the matching `Record ID` shown in `/admin` into that row's new `Record ID` column once. The sync result for any unmatched older row will say that it needs manual alignment. Deleting from admin removes both the local record and, when matched, its mirrored Sheets row.

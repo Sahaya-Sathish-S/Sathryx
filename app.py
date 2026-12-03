@@ -59,6 +59,28 @@ def sync_to_google_sheets(record_type, data):
 
     Thread(target=send_record, name="sathryx-sheets-sync", daemon=True).start()
 
+def submit_to_google_sheets(record_type, data):
+    """Synchronously save Vercel form submissions to durable Sheets storage."""
+    endpoint = os.environ.get("GOOGLE_SHEETS_WEB_APP_URL", "").strip()
+    token = os.environ.get("GOOGLE_SHEETS_TOKEN", "").strip()
+    if not endpoint or not token:
+        return {"ok": False, "error": "Google Sheets is not configured in this Vercel deployment."}
+    payload = json.dumps({"token": token, "type": record_type, "data": data}).encode("utf-8")
+    request_to_sheets = Request(endpoint, data=payload,
+                                headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urlopen(request_to_sheets, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        return result if isinstance(result, dict) else {"ok": False, "error": "Unexpected Google Sheets response."}
+    except Exception as error:
+        app.logger.exception("Vercel could not submit %s to Google Sheets.", record_type)
+        return {"ok": False, "error": str(error)}
+
+def is_vercel_deployment():
+    return (os.environ.get("VERCEL") == "1"
+            or bool(os.environ.get("VERCEL_ENV"))
+            or os.environ.get("SATHRYX_FORM_STORAGE", "").strip().lower() == "sheets")
+
 def init_db():
     with sqlite3.connect(DB_PATH) as con:
         con.execute("""
@@ -108,6 +130,10 @@ def record_google_sync_event(record_type, status, details=""):
 @app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
+        # Vercel's bundled filesystem is read-only, so send production requests
+        # directly to durable Sheets storage instead of trying to write SQLite.
+        if not is_vercel_deployment():
+            init_db()
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip()
         phone = request.form.get("phone", "").strip()
@@ -119,12 +145,31 @@ def home():
             flash("Please complete all required project enquiry details.", "error")
             return redirect(url_for("home") + "#contact")
 
-        with sqlite3.connect(DB_PATH) as con:
-            cursor = con.execute(
-                "INSERT INTO enquiries (name, email, phone, business_name, service, message) VALUES (?, ?, ?, ?, ?, ?)",
-                (name, email, phone, business_name, service, message)
-            )
-            record_id = cursor.lastrowid
+        if is_vercel_deployment():
+            result = submit_to_google_sheets("business_enquiry", {
+                "name": name, "email": email, "phone": phone,
+                "business_name": business_name, "service": service, "message": message
+            })
+            if result.get("ok"):
+                if result.get("notification_warning"):
+                    app.logger.warning("Business enquiry saved, but email notification failed: %s", result["notification_warning"])
+                flash("Your enquiry was received. We’ll contact you within one business day.", "success")
+            else:
+                app.logger.error("Vercel could not save business enquiry: %s", result.get("error", "Unknown Sheets error"))
+                flash("We couldn’t submit your enquiry just now. Please email sathryx@gmail.com and we’ll help you directly.", "error")
+            return redirect(url_for("home") + "#contact")
+
+        try:
+            with sqlite3.connect(DB_PATH) as con:
+                cursor = con.execute(
+                    "INSERT INTO enquiries (name, email, phone, business_name, service, message) VALUES (?, ?, ?, ?, ?, ?)",
+                    (name, email, phone, business_name, service, message)
+                )
+                record_id = cursor.lastrowid
+        except sqlite3.Error:
+            app.logger.exception("Could not save business enquiry.")
+            flash("We couldn't save your enquiry just now. Please email sathryx@gmail.com and we'll help you directly.", "error")
+            return redirect(url_for("home") + "#contact")
         sync_to_google_sheets("business_enquiry", {
             "record_id": record_id,
             "name": name, "email": email, "phone": phone,
@@ -214,7 +259,8 @@ def init_enrollment_db():
 
 @app.route("/enroll", methods=["GET", "POST"])
 def enroll():
-    init_enrollment_db()
+    if not is_vercel_deployment():
+        init_enrollment_db()
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -246,6 +292,27 @@ def enroll():
             subjects = []
             estimate_inr = sum(COURSE_FEES_INR[course] for course in courses)
             estimate_basis = "for selected courses"
+
+        if is_vercel_deployment():
+            result = submit_to_google_sheets("enrollment", {
+                "name": name, "email": email, "phone": phone,
+                "institution_type": institution_type, "institution_name": institution_name,
+                "standard": standard, "address": address,
+                "subjects": ", ".join(subjects), "courses": ", ".join(courses),
+                "estimate_inr": estimate_inr, "estimate_basis": estimate_basis
+            })
+            if not result.get("ok"):
+                app.logger.error("Vercel could not save enrollment: %s", result.get("error", "Unknown Sheets error"))
+                flash("We couldn’t submit your enrollment just now. Please try again or email sathryx@gmail.com.", "error")
+                return redirect(url_for("enroll"))
+            if result.get("notification_warning"):
+                app.logger.warning("Enrollment saved, but email notification failed: %s", result["notification_warning"])
+            return render_template(
+                "enrollment_confirmation.html", name=name, email=email, phone=phone,
+                institution_type=institution_type, institution_name=institution_name,
+                standard=standard, address=address, subjects=subjects, courses=courses,
+                estimate_inr=estimate_inr, estimate_basis=estimate_basis
+            )
 
         with sqlite3.connect(DB_PATH) as con:
             cursor = con.execute(
