@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from uuid import uuid4
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SATHRYX_SECRET_KEY", "Sathryx@2026")
@@ -147,6 +148,7 @@ def home():
 
         if is_vercel_deployment():
             result = submit_to_google_sheets("business_enquiry", {
+                "record_id": uuid4().hex,
                 "name": name, "email": email, "phone": phone,
                 "business_name": business_name, "service": service, "message": message
             })
@@ -182,7 +184,13 @@ def home():
 
 @app.route("/health")
 def health():
-    return {"status": "ok", "app": "SATHRYX"}
+    sheets_configured = bool(os.environ.get("GOOGLE_SHEETS_WEB_APP_URL", "").strip()
+                            and os.environ.get("GOOGLE_SHEETS_TOKEN", "").strip())
+    return {
+        "status": "ok", "app": "SATHRYX",
+        "form_storage": "google_sheets" if is_vercel_deployment() else "local_sqlite",
+        "google_sheets_configured": sheets_configured
+    }
 
 @app.route("/api/ai-chat", methods=["POST"])
 def ai_chat():
@@ -295,6 +303,7 @@ def enroll():
 
         if is_vercel_deployment():
             result = submit_to_google_sheets("enrollment", {
+                "record_id": uuid4().hex,
                 "name": name, "email": email, "phone": phone,
                 "institution_type": institution_type, "institution_name": institution_name,
                 "standard": standard, "address": address,
@@ -363,15 +372,28 @@ def admin():
     if not session.get("sathryx_admin_authenticated"):
         return render_template("admin.html", configured=True, authenticated=False)
 
-    init_db()
-    init_enrollment_db()
-    with sqlite3.connect(DB_PATH) as con:
-        con.row_factory = sqlite3.Row
-        enquiries = con.execute("SELECT * FROM enquiries ORDER BY id DESC LIMIT 100").fetchall()
-        enrollments = con.execute("SELECT * FROM enrollments ORDER BY id DESC LIMIT 100").fetchall()
-        sync_events = con.execute("SELECT * FROM google_sync_events ORDER BY id DESC LIMIT 20").fetchall()
+    if is_vercel_deployment():
+        result = submit_to_google_sheets("admin_list", {})
+        if result.get("ok"):
+            enquiries = result.get("enquiries", [])
+            enrollments = result.get("enrollments", [])
+        else:
+            enquiries, enrollments = [], []
+            flash("Could not load records from Google Sheets: " + result.get("error", "Unknown Sheets error"), "error")
+        sync_events = []
+        data_source = "Google Sheets"
+    else:
+        init_db()
+        init_enrollment_db()
+        with sqlite3.connect(DB_PATH) as con:
+            con.row_factory = sqlite3.Row
+            enquiries = con.execute("SELECT * FROM enquiries ORDER BY id DESC LIMIT 100").fetchall()
+            enrollments = con.execute("SELECT * FROM enrollments ORDER BY id DESC LIMIT 100").fetchall()
+            sync_events = con.execute("SELECT * FROM google_sync_events ORDER BY id DESC LIMIT 20").fetchall()
+        data_source = "local database"
     return render_template("admin.html", configured=True, authenticated=True,
-                           enquiries=enquiries, enrollments=enrollments, sync_events=sync_events)
+                           enquiries=enquiries, enrollments=enrollments, sync_events=sync_events,
+                           data_source=data_source)
 
 def admin_is_authenticated():
     # Use the same configured values/fallbacks as the existing admin sign-in.
@@ -380,15 +402,20 @@ def admin_is_authenticated():
                 and session.get("sathryx_admin_authenticated"))
 
 def load_admin_record(table, record_id):
+    if is_vercel_deployment():
+        record_type = "enrollment" if table == "enrollments" else "business_enquiry"
+        result = submit_to_google_sheets("admin_get", {"record_type": record_type, "record_id": str(record_id)})
+        return result.get("record") if result.get("ok") else None
     with sqlite3.connect(DB_PATH) as con:
         con.row_factory = sqlite3.Row
-        return con.execute(f"SELECT * FROM {table} WHERE id = ?", (record_id,)).fetchone()
+        return con.execute(f"SELECT * FROM {table} WHERE id = ?", (int(record_id),)).fetchone()
 
-@app.route("/admin/enrollment/<int:record_id>/edit", methods=["GET", "POST"])
+@app.route("/admin/enrollment/<string:record_id>/edit", methods=["GET", "POST"])
 def admin_edit_enrollment(record_id):
     if not admin_is_authenticated():
         return redirect(url_for("admin"))
-    init_enrollment_db()
+    if not is_vercel_deployment():
+        init_enrollment_db()
     row = load_admin_record("enrollments", record_id)
     if row is None:
         flash("Enrollment record not found.", "error")
@@ -416,30 +443,45 @@ def admin_edit_enrollment(record_id):
                 estimate_inr, estimate_basis = sum(COURSE_FEES_INR[c] for c in selected_courses), "for selected courses"
             values = (name, email, phone, institution_type, institution_name, standard, address,
                       ", ".join(selected_subjects), ", ".join(selected_courses), estimate_inr, estimate_basis)
-            with sqlite3.connect(DB_PATH) as con:
-                con.execute("""UPDATE enrollments SET name=?,email=?,phone=?,institution_type=?,institution_name=?,standard=?,
-                    address=?,subjects=?,courses=?,estimate_inr=?,estimate_basis=? WHERE id=?""", (*values, record_id))
             data = dict(zip(("name", "email", "phone", "institution_type", "institution_name", "standard", "address", "subjects", "courses", "estimate_inr", "estimate_basis"), values))
-            sync_to_google_sheets("update_enrollment", {"record_id": record_id, **data})
-            flash("Enrollment updated locally. Check Google Sheets sync below; older rows need a matching Record ID.", "success")
+            if is_vercel_deployment():
+                result = submit_to_google_sheets("update_enrollment", {"record_id": record_id, **data})
+                if not result.get("ok"):
+                    flash("Could not update this enrollment in Google Sheets: " + result.get("error", "Unknown Sheets error"), "error")
+                    return render_template("admin_edit.html", kind="enrollment", item=row, courses=COURSE_FEES_INR,
+                                           school_subjects=SCHOOL_SUBJECTS, selected_subjects=selected_subjects, selected_courses=selected_courses)
+                flash("Enrollment updated in Google Sheets.", "success")
+            else:
+                with sqlite3.connect(DB_PATH) as con:
+                    con.execute("""UPDATE enrollments SET name=?,email=?,phone=?,institution_type=?,institution_name=?,standard=?,
+                        address=?,subjects=?,courses=?,estimate_inr=?,estimate_basis=? WHERE id=?""", (*values, int(record_id)))
+                sync_to_google_sheets("update_enrollment", {"record_id": int(record_id), **data})
+                flash("Enrollment updated locally. Check Google Sheets sync below; older rows need a matching Record ID.", "success")
             return redirect(url_for("admin"))
     return render_template("admin_edit.html", kind="enrollment", item=row, courses=COURSE_FEES_INR,
                            school_subjects=SCHOOL_SUBJECTS, selected_subjects=selected_subjects, selected_courses=selected_courses)
 
-@app.route("/admin/enrollment/<int:record_id>/delete", methods=["POST"])
+@app.route("/admin/enrollment/<string:record_id>/delete", methods=["POST"])
 def admin_delete_enrollment(record_id):
     if not admin_is_authenticated():
         return redirect(url_for("admin"))
-    with sqlite3.connect(DB_PATH) as con:
-        exists = con.execute("SELECT 1 FROM enrollments WHERE id=?", (record_id,)).fetchone()
+    if is_vercel_deployment():
+        result = submit_to_google_sheets("delete_enrollment", {"record_id": record_id})
+        if result.get("ok"):
+            flash("Enrollment deleted from Google Sheets.", "success")
+        else:
+            flash("Could not delete this enrollment from Google Sheets: " + result.get("error", "Unknown Sheets error"), "error")
+    else:
+        with sqlite3.connect(DB_PATH) as con:
+            exists = con.execute("SELECT 1 FROM enrollments WHERE id=?", (int(record_id),)).fetchone()
+            if exists:
+                con.execute("DELETE FROM enrollments WHERE id=?", (int(record_id),))
         if exists:
-            con.execute("DELETE FROM enrollments WHERE id=?", (record_id,))
-    if exists:
-        sync_to_google_sheets("delete_enrollment", {"record_id": record_id})
-        flash("Enrollment deleted locally. A Sheets row is removed only when its Record ID is linked.", "success")
+            sync_to_google_sheets("delete_enrollment", {"record_id": int(record_id)})
+            flash("Enrollment deleted locally. A Sheets row is removed only when its Record ID is linked.", "success")
     return redirect(url_for("admin"))
 
-@app.route("/admin/enquiry/<int:record_id>/edit", methods=["GET", "POST"])
+@app.route("/admin/enquiry/<string:record_id>/edit", methods=["GET", "POST"])
 def admin_edit_enquiry(record_id):
     if not admin_is_authenticated():
         return redirect(url_for("admin"))
@@ -453,24 +495,38 @@ def admin_edit_enquiry(record_id):
         if not all(values.values()):
             flash("Complete all required fields.", "error")
             return render_template("admin_edit.html", kind="enquiry", item={**dict(row), **values})
-        with sqlite3.connect(DB_PATH) as con:
-            con.execute("UPDATE enquiries SET name=?,email=?,phone=?,business_name=?,service=?,message=? WHERE id=?", (*values.values(), record_id))
-        sync_to_google_sheets("update_business_enquiry", {"record_id": record_id, **values})
-        flash("Business enquiry updated locally. Check Google Sheets sync below; older rows need a matching Record ID.", "success")
+        if is_vercel_deployment():
+            result = submit_to_google_sheets("update_business_enquiry", {"record_id": record_id, **values})
+            if not result.get("ok"):
+                flash("Could not update this enquiry in Google Sheets: " + result.get("error", "Unknown Sheets error"), "error")
+                return render_template("admin_edit.html", kind="enquiry", item={**dict(row), **values})
+            flash("Business enquiry updated in Google Sheets.", "success")
+        else:
+            with sqlite3.connect(DB_PATH) as con:
+                con.execute("UPDATE enquiries SET name=?,email=?,phone=?,business_name=?,service=?,message=? WHERE id=?", (*values.values(), int(record_id)))
+            sync_to_google_sheets("update_business_enquiry", {"record_id": int(record_id), **values})
+            flash("Business enquiry updated locally. Check Google Sheets sync below; older rows need a matching Record ID.", "success")
         return redirect(url_for("admin"))
     return render_template("admin_edit.html", kind="enquiry", item=row)
 
-@app.route("/admin/enquiry/<int:record_id>/delete", methods=["POST"])
+@app.route("/admin/enquiry/<string:record_id>/delete", methods=["POST"])
 def admin_delete_enquiry(record_id):
     if not admin_is_authenticated():
         return redirect(url_for("admin"))
-    with sqlite3.connect(DB_PATH) as con:
-        exists = con.execute("SELECT 1 FROM enquiries WHERE id=?", (record_id,)).fetchone()
+    if is_vercel_deployment():
+        result = submit_to_google_sheets("delete_business_enquiry", {"record_id": record_id})
+        if result.get("ok"):
+            flash("Business enquiry deleted from Google Sheets.", "success")
+        else:
+            flash("Could not delete this enquiry from Google Sheets: " + result.get("error", "Unknown Sheets error"), "error")
+    else:
+        with sqlite3.connect(DB_PATH) as con:
+            exists = con.execute("SELECT 1 FROM enquiries WHERE id=?", (int(record_id),)).fetchone()
+            if exists:
+                con.execute("DELETE FROM enquiries WHERE id=?", (int(record_id),))
         if exists:
-            con.execute("DELETE FROM enquiries WHERE id=?", (record_id,))
-    if exists:
-        sync_to_google_sheets("delete_business_enquiry", {"record_id": record_id})
-        flash("Business enquiry deleted locally. A Sheets row is removed only when its Record ID is linked.", "success")
+            sync_to_google_sheets("delete_business_enquiry", {"record_id": int(record_id)})
+            flash("Business enquiry deleted locally. A Sheets row is removed only when its Record ID is linked.", "success")
     return redirect(url_for("admin"))
 
 @app.route("/admin/logout", methods=["POST"])

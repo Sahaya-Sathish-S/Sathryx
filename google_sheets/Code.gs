@@ -23,6 +23,31 @@ function doPost(e) {
       sheetError = String(error);
     }
 
+    if (payload.type === "admin_list" || payload.type === "admin_get") {
+      if (!spreadsheet) return jsonResponse_({ ok: false, error: sheetError || "Google Sheets is unavailable." });
+      const enrollmentSheet = getSheet_(spreadsheet, "Enrollments", [
+        "Submitted At", "Student Name", "Email", "Contact Number", "Institution Type",
+        "School / College", "Standard", "Address", "Subjects", "Courses",
+        "Estimated Fee (INR)", "Estimate Basis", "Record ID"
+      ]);
+      const enquirySheet = getSheet_(spreadsheet, "Business Enquiries", [
+        "Submitted At", "Name", "Email", "Contact Number", "Business / Company",
+        "Requested Service", "Project Details", "Record ID"
+      ]);
+      if (payload.type === "admin_list") {
+        return jsonResponse_({
+          ok: true,
+          enrollments: adminRecords_(enrollmentSheet, "enrollment"),
+          enquiries: adminRecords_(enquirySheet, "business_enquiry")
+        });
+      }
+      const d = payload.data || {};
+      const sheet = d.record_type === "enrollment" ? enrollmentSheet : enquirySheet;
+      const kind = d.record_type === "enrollment" ? "enrollment" : "business_enquiry";
+      const record = adminRecordById_(sheet, kind, d.record_id);
+      return jsonResponse_({ ok: !!record, record: record, error: record ? "" : "Record ID not found in Google Sheets." });
+    }
+
     if (["enrollment", "update_enrollment", "delete_enrollment"].includes(payload.type)) {
       const d = payload.data || {};
       if (spreadsheet) {
@@ -111,12 +136,28 @@ function getSheet_(spreadsheet, name, headers) {
   if (!currentHeaders.includes("Record ID")) {
     sheet.getRange(1, recordIdColumn).setValue("Record ID").setFontWeight("bold");
   }
+  if (sheet.getLastRow() > 1) {
+    const idRange = sheet.getRange(2, recordIdColumn, sheet.getLastRow() - 1, 1);
+    const ids = idRange.getDisplayValues();
+    const seen = new Set();
+    let needsIdMigration = false;
+    const migratedIds = ids.map(([value]) => {
+      let id = String(value || "").trim();
+      if (!id || seen.has(id)) {
+        id = Utilities.getUuid();
+        needsIdMigration = true;
+      }
+      seen.add(id);
+      return [id];
+    });
+    if (needsIdMigration) idRange.setValues(migratedIds);
+  }
   sheet.setFrozenRows(1);
   return sheet;
 }
 
-// New website records carry their SQLite ID so later admin edits/deletes can
-// find the exact mirrored row. Legacy rows without an ID are left untouched.
+// Website records carry a stable ID so later admin edits/deletes can find
+// the exact mirrored row. Legacy rows without an ID are left untouched.
 function applyRecordAction_(sheet, action, values, recordId) {
   if (action.startsWith("delete_")) {
     const row = findRecordRow_(sheet, recordId);
@@ -143,6 +184,49 @@ function findRecordRow_(sheet, recordId) {
   const match = sheet.getRange(2, idColumn, sheet.getLastRow() - 1, 1)
     .createTextFinder(String(recordId)).matchEntireCell(true).findNext();
   return match ? match.getRow() : 0;
+}
+
+function adminRecords_(sheet, kind) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0].map(String);
+  return values.slice(1).reverse().map(row => adminRecordFromRow_(headers, row, kind)).slice(0, 100);
+}
+
+function adminRecordById_(sheet, kind, recordId) {
+  const rowNumber = findRecordRow_(sheet, recordId);
+  if (!rowNumber) return null;
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+  const row = sheet.getRange(rowNumber, 1, 1, sheet.getLastColumn()).getValues()[0];
+  return adminRecordFromRow_(headers, row, kind);
+}
+
+function adminRecordFromRow_(headers, row, kind) {
+  const cell = name => {
+    const index = headers.indexOf(name);
+    return index < 0 || row[index] == null ? "" : row[index];
+  };
+  const createdAt = cell("Submitted At");
+  const timestamp = createdAt instanceof Date
+    ? Utilities.formatDate(createdAt, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss")
+    : String(createdAt || "");
+  if (kind === "enrollment") {
+    return {
+      id: String(cell("Record ID") || ""), created_at: timestamp,
+      name: String(cell("Student Name") || ""), email: String(cell("Email") || ""),
+      phone: String(cell("Contact Number") || ""), institution_type: String(cell("Institution Type") || ""),
+      institution_name: String(cell("School / College") || ""), standard: String(cell("Standard") || ""),
+      address: String(cell("Address") || ""), subjects: String(cell("Subjects") || ""),
+      courses: String(cell("Courses") || ""), estimate_inr: Number(cell("Estimated Fee (INR)")) || 0,
+      estimate_basis: String(cell("Estimate Basis") || "")
+    };
+  }
+  return {
+    id: String(cell("Record ID") || ""), created_at: timestamp,
+    name: String(cell("Name") || ""), email: String(cell("Email") || ""),
+    phone: String(cell("Contact Number") || ""), business_name: String(cell("Business / Company") || ""),
+    service: String(cell("Requested Service") || ""), message: String(cell("Project Details") || "")
+  };
 }
 
 // Prevent submitted text from being interpreted as a spreadsheet formula.
